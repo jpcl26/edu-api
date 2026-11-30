@@ -16,12 +16,27 @@ app.get('/token', (req, res) => {
   res.json({ token });
 });
 
-// Exemplo: cálculo simples via função segura
+// Exemplo: cálculo simples via função segura (sem eval e sem Function)
 app.get('/calc', (req, res) => {
-  const expr = req.query.expr || '2+2';
-  // Não use eval; suporte apenas números e +,-,*,/
-  const safe = expr.match(/^[0-9+\-*/ ().]+$/) ? Function(`return ${expr}`)() : null;
-  res.json({ result: safe });
+  const expr = String(req.query.expr || '2+2').replace(/\s+/g, '');
+  const match = expr.match(/^(\d+(?:\.\d+)?)([+\-*/])(\d+(?:\.\d+)?)$/);
+
+  if (!match) {
+    return res.status(400).json({ result: null, error: 'Expressão inválida' });
+  }
+
+  const a = Number(match[1]);
+  const op = match[2];
+  const b = Number(match[3]);
+
+  const ops = {
+    '+': a + b,
+    '-': a - b,
+    '*': a * b,
+    '/': b !== 0 ? a / b : null,
+  };
+
+  res.json({ result: ops[op] });
 });
 // Inicia o servidor
 const PORT = process.env.PORT || 3000;
