@@ -16,6 +16,12 @@ app.get('/token', (req, res) => {
   res.json({ token });
 });
 
+// Cálculo simples seguro (sem eval)
+app.get('/calc', (req, res) => {
+  const a = Number(req.query.a) || 2;
+  const b = Number(req.query.b) || 2;
+  res.json({ result: a + b });
+});
 // Inicia o servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
