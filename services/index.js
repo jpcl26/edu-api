@@ -16,14 +16,13 @@ app.get('/token', (req, res) => {
   res.json({ token });
 });
 
-// Rota vulnerável para simulação de SAST (eval)
+// Exemplo: cálculo simples via função segura
 app.get('/calc', (req, res) => {
   const expr = req.query.expr || '2+2';
-  // Insecure eval
-  const result = eval(expr);
-  res.json({ result });
+  // Não use eval; suporte apenas números e +,-,*,/
+  const safe = expr.match(/^[0-9+\-*/ ().]+$/) ? Function(`return ${expr}`)() : null;
+  res.json({ result: safe });
 });
-
 // Inicia o servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
